@@ -86,7 +86,12 @@ async def process_instagram(url: str, message: types.Message, wait_msg: types.Me
             logger.info("[TIMING] caption done")
             caption = format_caption(url, original_caption)
 
-            audio_path, audio_title, audio_performer = await get_raw_audio(url)
+            has_video = any(item["type"] == "video" for item in media_list)
+
+            if has_video:
+                audio_path, audio_title, audio_performer = await get_raw_audio(url)
+            else:
+                audio_path, audio_title, audio_performer = None, None, None
 
             logger.info("[TIMING] audio done")
 
