@@ -37,7 +37,7 @@ def _resolve_short_url(url: str) -> str:
     """Раскрывает короткие ссылки (наприм. yt.be либо vt.tiktok)."""
     try:
         req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req) as response:
+        with urllib.request.urlopen(req, timeout=10) as response:
             return response.geturl()
     except Exception:
         return url

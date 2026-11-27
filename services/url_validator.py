@@ -5,7 +5,7 @@ import re
 # =======================
 TIKTOK_PATTERN = re.compile(r"^https?://(www\.)?(tiktok\.com|vm\.tiktok\.com|vt\.tiktok\.com)/.*")
 
-INSTAGRAM_PATTERN = re.compile(r"^https?://(www\.)?instagram\.com/([^/]+/)?(reels?|p|audio)/.*")
+INSTAGRAM_PATTERN = re.compile(r"^https?://(www\.)?instagram\.com/([^/]+/)?(reels?|p|audio|share)/.*")
 
 YOUTUBE_SHORTS_PATTERN = re.compile(r"^https?://(www\.)?youtube\.com/shorts/.*")
 

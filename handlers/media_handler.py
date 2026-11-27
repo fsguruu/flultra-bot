@@ -1,10 +1,12 @@
 import re
 import logging
+import asyncio
 from aiogram import Router, types
 from services.instagram_service import process_instagram
 from services.tiktok_service import process_tiktok_or_shorts
 from services.url_validator import identify_media_network
 from messages import msgs
+from services.utils_service import _resolve_short_url
 
 router = Router()
 logger = logging.getLogger(__name__)
@@ -28,6 +30,13 @@ async def handle_media_link(message: types.Message):
 
     if not network:
         return
+
+    # Share links (instagram.com/share/...) redirect to the real post URL
+    if network == "instagram" and "/share/" in url:
+        resolved = await asyncio.to_thread(_resolve_short_url, url)
+        if "/share/" not in resolved and identify_media_network(resolved) == "instagram":
+            url = resolved
+        logger.info(f"Share link resolved to: {url}")
 
     logger.info(f"[TIMING] link received: {network}")
     wait_msg = await message.answer(msgs.ANALYZING_LINK)
