@@ -9,17 +9,16 @@ INSTAGRAM_PATTERN = re.compile(r"^https?://(www\.)?instagram\.com/([^/]+/)?(reel
 
 YOUTUBE_SHORTS_PATTERN = re.compile(r"^https?://(www\.)?youtube\.com/shorts/.*")
 
-def clean_instagram_url(url: str) -> str:
-    """
-    Cleanses URLs from metadata.
-    """
-    url = url.strip()
+TWITTER_PATTERN = re.compile(r"^https?://(www\.|mobile\.)?(twitter\.com|x\.com)/[^/]+/status/\d+")
 
-    if INSTAGRAM_PATTERN.match(url):
-        validated_url = url.partition('?')[0].partition('#')[0]
-        return validated_url
-    else:
-        return url
+
+def strip_url_params(url: str) -> str:
+    """
+    Drops the query string and fragment from any URL.
+    Safe to call on any URL — returns the input unchanged if there's nothing to strip.
+    """
+    return url.strip().partition('?')[0].partition('#')[0]
+
 
 def identify_media_network(url: str) -> str | None:
     """
@@ -36,5 +35,8 @@ def identify_media_network(url: str) -> str | None:
 
     if YOUTUBE_SHORTS_PATTERN.match(url):
         return "youtube_shorts"
+
+    if TWITTER_PATTERN.match(url):
+        return "twitter"
 
     return None

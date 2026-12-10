@@ -4,7 +4,8 @@ import asyncio
 from aiogram import Router, types
 from services.instagram_service import process_instagram
 from services.tiktok_service import process_tiktok_or_shorts
-from services.url_validator import identify_media_network, clean_instagram_url
+from services.twitter_service import process_twitter
+from services.url_validator import identify_media_network, strip_url_params
 from messages import msgs
 from services.utils_service import _resolve_short_url
 
@@ -38,7 +39,7 @@ async def handle_media_link(message: types.Message):
             url = resolved
         logger.info(f"Share link resolved to: {url}")
 
-    url = clean_instagram_url(url)
+    url = strip_url_params(url)
 
     logger.info(f"[TIMING] link received: {network}")
     wait_msg = await message.answer(msgs.ANALYZING_LINK)
@@ -49,6 +50,9 @@ async def handle_media_link(message: types.Message):
 
         elif network in ["tiktok", "youtube_shorts"]:
             await process_tiktok_or_shorts(url, message, wait_msg)
+
+        elif network == "twitter":
+            await process_twitter(url, message, wait_msg)
 
     except Exception as e:
         await wait_msg.edit_text(msgs.CRITICAL_PROCESSING_ERR)
