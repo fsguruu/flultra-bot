@@ -59,8 +59,11 @@ async def fetch_media_from_cobalt(video_url: str) -> dict | None:
                             result["video_url"] = raw_url.replace("localhost:9000", "cobalt-api:9000").replace(
                                 "127.0.0.1:9000", "cobalt-api:9000")
 
+
                     elif status == "picker":
                         result["picker"] = data_vid.get("picker")
+                    else:
+                        logger.warning(f"Cobalt [VIDEO] unexpected status={status!r}, body={data_vid}")
                 else:
                     error_text = await resp_vid.text()
                     logger.error(f"❌ Cobalt [ВИДЕО] Ошибка HTTP {resp_vid.status}: {error_text}")
