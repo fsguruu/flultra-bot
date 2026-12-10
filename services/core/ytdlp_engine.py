@@ -51,14 +51,30 @@ def sync_download_video(url: str) -> str | None:
         return None
 
 # ==========================================
-# АУДІО ЗАВАНТАЖУВАЧ
+# МЕТАДАНІ АУДІО (title + performer, без завантаження)
 # ==========================================
-async def extract_audio_ytdlp(url: str) -> tuple[str | None, str | None, str | None]:
+async def get_audio_metadata(url: str) -> tuple[str, str]:
     ydl_opts_info = {
         'quiet': True,
         'no_warnings': True,
     }
     ydl_opts_info.update(BYPASS_OPTS)
+
+    try:
+        loop = asyncio.get_event_loop()
+        with yt_dlp.YoutubeDL(ydl_opts_info) as ydl:
+            info = await loop.run_in_executor(None, lambda: ydl.extract_info(url, download=False))
+            track_title = info.get('track') or info.get('title') or "Оригинальный звук"
+            track_performer = info.get('artist') or info.get('uploader') or "Неизвестный автор"
+            return track_title, track_performer
+    except Exception as e:
+        logger.warning(f"Не смог получить метаданные для аудио: {e}")
+        return "Оригинальный звук", "Неизвестный автор"
+
+# ==========================================
+# АУДІО ЗАВАНТАЖУВАЧ
+# ==========================================
+async def extract_audio_ytdlp(url: str) -> tuple[str | None, str | None, str | None]:
 
     ydl_opts_download = {
         'format': 'bestaudio/best',
@@ -78,19 +94,13 @@ async def extract_audio_ytdlp(url: str) -> tuple[str | None, str | None, str | N
     try:
         loop = asyncio.get_event_loop()
 
-        with yt_dlp.YoutubeDL(ydl_opts_info) as ydl:
-            info = await loop.run_in_executor(None, lambda: ydl.extract_info(url, download=False))
-            duration = info.get('duration', 0)
+        # 1. Grab metadata first
+        track_title, track_performer = await get_audio_metadata(url)
 
-            if duration > 60:
-                logger.info(f"Відео занадто довге ({duration} сек).")
-                return None, None, None
-
-            track_title = info.get('track') or info.get('title') or "Оригінальний звук"
-            track_performer = info.get('artist') or info.get('uploader') or "Невідомий автор"
-
+        # 2. Then download the MP3
         with yt_dlp.YoutubeDL(ydl_opts_download) as ydl:
             info = await loop.run_in_executor(None, lambda: ydl.extract_info(url, download=True))
+
             filename = ydl.prepare_filename(info)
             base, _ = os.path.splitext(filename)
             mp3_path = f"{base}.mp3"
