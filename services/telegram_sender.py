@@ -57,7 +57,13 @@ async def send_universal_media(message: types.Message, wait_msg: types.Message, 
         media_type = media_data.get("type")
 
         if file_path and media_type in ["video", "photo"]:
-            if file_path.endswith((".jpg", ".jpeg", ".png", ".webp")):
+            if file_path.endswith(".gif"):
+                await message.reply_animation(
+                    animation=FSInputFile(file_path),
+                    caption=media_data.get("caption", ""),
+                    parse_mode="HTML"
+                )
+            elif file_path.endswith((".jpg", ".jpeg", ".png", ".webp")):
                 await message.reply_photo(
                     photo=FSInputFile(file_path),
                     caption=media_data.get("caption", ""),

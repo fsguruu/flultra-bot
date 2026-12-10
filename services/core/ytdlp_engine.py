@@ -156,13 +156,13 @@ async def fetch_caption_from_opengraph(url: str) -> str:
     return ""
 
 # ==========================================
-# ГОЛОВНИЙ ПАРСЕР ОПИСУ (Капшн)
+# ГОЛОВНИЙ ПАРСЕР ОПИСУ
 # ==========================================
 async def get_media_caption(url: str) -> str:
     """Витягує опис посту без завантаження медіа."""
 
-    # Пріоритет 1: Instagram через OpenGraph
-    if "instagram.com" in url:
+    # Пріоритет 1: Instagram / Twitter / X via OpenGraph
+    if any(host in url for host in ("instagram.com", "x.com", "twitter.com")):
         caption = await fetch_caption_from_opengraph(url)
         if caption:
             return caption

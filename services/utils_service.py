@@ -52,7 +52,9 @@ async def download_temp_file(url: str) -> str | None:
             async with session.get(url) as resp:
                 if resp.status == 200:
                     content_type = resp.headers.get("Content-Type", "").lower()
-                    if "image" in content_type:
+                    if "gif" in content_type:
+                        ext = "gif"
+                    elif "image" in content_type:
                         ext = "jpg"
                     elif "audio" in content_type:
                         ext = "mp3"

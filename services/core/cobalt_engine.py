@@ -23,6 +23,7 @@ async def fetch_media_from_cobalt(video_url: str) -> dict | None:
         "url": video_url,
         "videoQuality": "1080",
         # "videoCodec": "h264"
+        "convertGif": True,  # convert Twitter GIFs to real GIF format instead of MP4
     }
 
     payload_audio = {
