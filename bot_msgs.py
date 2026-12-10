@@ -37,6 +37,7 @@ DOWNLOADING_THIRD = "[{tag}] Downloading via the last backup service..."
 IG_DOWNLOAD_FAILED = "❌ [IG] Couldn't download this reel/post (it may be private or deleted)."
 TT_DOWNLOAD_FAILED = "❌ [TikTok] Couldn't download this TikTok (it may be private or deleted)."
 YT_DOWNLOAD_FAILED = "❌ [YT] Couldn't download this Short (it may be private or deleted)."
+TW_DOWNLOAD_FAILED = "❌ [X] Couldn't download this tweet (it may be private or deleted)."
 
 CAROUSEL_ALL_FAILED = "❌ Couldn't download any of the slides."
 SEND_FAILED = "❌ Telegram rejected the file, it may be too large (>50 MB)."
